@@ -19,9 +19,15 @@ A Rust crate demonstrating compile-time theorem proving by mapping logical propo
 - **Atomic Propositions**:  
   `True` (`Bool<true>`) and `False` (`Bool<false>`) are basic truth values.  
   ```rust
-  pub struct Bool<const B: bool>;
+  pub struct Bool<const B: bool>(());
   pub type True = Bool<true>;
   pub type False = Bool<false>;
+
+  impl Bool<true> {
+      pub fn intro() -> Self {
+          Bool(())
+      }
+  }
   ```
 
 ### Proofs as Programs
@@ -36,7 +42,7 @@ A Rust crate demonstrating compile-time theorem proving by mapping logical propo
 - **True if both `A` and `B` are true**.  
   Struct holding proofs of `A` and `B`.  
   ```rust
-  pub struct And<A, B>(A, B);
+  pub struct And<A, B>(pub A, pub B);
   impl<A: Prop, B: Prop> Prop for And<A, B> {
       const VALUE: bool = A::VALUE && B::VALUE;
   }
@@ -159,7 +165,7 @@ The program will not compile unless the implementation of a function correctly c
 ### Restriction on Proposition Construction
 Propositions cannot be constructed "out of thin air." Instead, they must be generated from implications (functions) that take other propositions as input. This ensures that all proofs are derived from valid logical steps, not arbitrary assumptions. For example:
 - **Valid**: A proof of `And<A, B>` is constructed by providing proofs of `A` and `B`.
-- **Invalid**: Directly constructing a proposition like `True` or `False` without deriving it from other propositions is considered "cheating" and is disallowed.
+- **Invalid**: Directly constructing `False` (or constructing `Bool` bypassing `True::intro()`) without deriving it from other propositions is considered "cheating" and is disallowed.
 
 Axioms, such as `excluded_middle`, are exceptions to this rule. They are foundational truths that do not require derivation but are used to bootstrap the proof system.
 
