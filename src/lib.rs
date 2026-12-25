@@ -8,15 +8,21 @@ pub trait Prop: 'static {
     const VALUE: bool;
 }
 
-pub struct Bool<const B: bool>;
+pub struct Bool<const B: bool>(());
 pub type True = Bool<true>;
 pub type False = Bool<false>;
+
+impl Bool<true> {
+    pub fn intro() -> Self {
+        Bool(())
+    }
+}
 
 impl<const B: bool> Prop for Bool<B> {
     const VALUE: bool = B;
 }
 
-pub struct And<A, B>(A, B);
+pub struct And<A, B>(pub A, pub B);
 
 impl<A: Prop, B: Prop> Prop for And<A, B> {
     const VALUE: bool = A::VALUE && B::VALUE;
@@ -42,7 +48,7 @@ pub type Not<P> = Imply<P, False>;
 pub type Equal<P, Q> = And<Imply<P, Q>, Imply<Q, P>>;
 
 // axioms
-pub fn axiom<P: Prop>() -> P {
+fn axiom<P: Prop>() -> P {
     unreachable!("axioms cannot be executed")
 }
 
